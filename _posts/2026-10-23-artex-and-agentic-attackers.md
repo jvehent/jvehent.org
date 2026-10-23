@@ -19,7 +19,7 @@ Then, on October 21, Microsoft [reported](https://www.microsoft.com/en-us/securi
 
 From a security engineering perspective, two things stand out. First, the techniques aren't new: password spraying, OAuth application abuse, Graph reconnaissance, and bulk secret reads. Second, the entry points in Korea were a loan-progress inquiry service and an employee mobile work-support system—classic broken object-level authorization (IDOR) flaws we've been writing findings about for twenty years.
 
-# **The model layer isn't a control you own**
+# **Open Weights models are not controllable**
 
 The ARTEX operators ran [DeepSeek v4.1-flash](https://news.sbs.co.kr/amp/news.amp?news_id=N1008787202) as their primary backend, with GLM-5.3 and Grok 4.6 in supporting roles. For defenders, that architecture choice is the most important takeaway from these incidents.
 
