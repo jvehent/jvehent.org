@@ -38,7 +38,7 @@
   .flex { display: flex; } .flex-wrap { flex-wrap: wrap; } .items-center { align-items: center; } .justify-between { justify-content: space-between; }
   .gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .space-y-1\.5 > * + * { margin-top: 6px; }
   .px-2 { padding-left: 8px; padding-right: 8px; } .py-0\.5 { padding-top: 2px; padding-bottom: 2px; } .rounded { border-radius: 4px; }
-  .block { display: block; } .underline { text-decoration: underline; background: none; border: 0; color: inherit; cursor: pointer; }
+  .block { display: block; } 
   #wpki-stage { width: 100%; overflow-x: auto; }
 </style>
 <script>
@@ -52,8 +52,8 @@
   <div class="card">
     <div class="toolbar">
       <div>
-        <strong style="font-size:16px">WebPKI NIST P-256 Deprecation Impact Graph (1,558,607 Active TLS Endpoints)</strong>
-        <div class="text-xs opacity-75">NetSec Observatory (Dec 2026) — Mapping Root CAs → Intermediate CAs → Subscriber Leaf Certificates (<span id="wpki-shown-count" class="font-mono">1,558,607 active TLS hosts</span>)</div>
+        <strong style="font-size:16px">WebPKI NIST P-256 Deprecation Impact Graph (1.6M Active TLS Endpoints)</strong>
+        <div class="text-xs opacity-75">NetSec Observatory (Dec 2026) — Mapping Root CAs → Intermediate CAs → Subscriber Leaf Certificates (<span id="wpki-shown-count" class="font-mono">1.6M active TLS hosts</span>)</div>
       </div>
       <div class="btn-group">
         <button class="pill" data-wpki-mode="2d" data-active="true">2D D3.js Hierarchical Flow</button>
@@ -63,9 +63,9 @@
     <div class="toolbar" style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(148,163,184,0.25)">
       <div class="btn-group">
         <span class="text-xs font-semibold opacity-75">Filter:</span>
-        <button class="pill" data-wpki-filter="all" data-active="true">All WebPKI (1.56M)</button>
-        <button class="pill" data-wpki-filter="p256_any" data-active="false">All P-256 Exposed (645.9k)</button>
-        <button class="pill" data-wpki-filter="p256_ca" data-active="false">Chrome Mar 2027 P-256 CA Block (250.6k)</button>
+        <button class="pill" data-wpki-filter="all" data-active="true">All WebPKI (1.6M)</button>
+        <button class="pill" data-wpki-filter="p256_any" data-active="false">All P-256 Exposed (646k)</button>
+        <button class="pill" data-wpki-filter="p256_ca" data-active="false">Chrome Mar 2027 P-256 CA Block (250k)</button>
         <button class="pill" data-wpki-filter="manual_risk" data-active="false">&gt;90d Non-ACME / Post-Mar-2027 Risk</button>
       </div>
       <div class="btn-group">
@@ -75,10 +75,10 @@
       </div>
     </div>
     <div class="legend">
-      <span><i class="dot" style="background:#dc2626"></i><strong>ECDSA P-256 Root / Intermediate CA</strong> (Blocked Chrome Mar 15, 2027: 250.6k hosts)</span>
-      <span><i class="dot" style="background:#d97706"></i><strong>Safe CA → P-256 Leaf (&lt;=90d ACME)</strong> (Auto-renews: 365.1k hosts)</span>
-      <span><i class="dot" style="background:#ea580c"></i><strong>Safe CA → P-256 Leaf (&gt;90d Non-ACME)</strong> (30.2k hosts; 10.3k single-cert)</span>
-      <span><i class="dot" style="background:#0d9488"></i><strong>Zero-P-256 Chain (RSA / P-384 End-to-End)</strong> (Untouched: 912.7k hosts)</span>
+      <span><i class="dot" style="background:#dc2626"></i><strong>ECDSA P-256 Root / Intermediate CA</strong> (Blocked Chrome Mar 15, 2027: 250k hosts)</span>
+      <span><i class="dot" style="background:#d97706"></i><strong>Safe CA → P-256 Leaf (&lt;=90d ACME)</strong> (Auto-renews: 365k hosts)</span>
+      <span><i class="dot" style="background:#ea580c"></i><strong>Safe CA → P-256 Leaf (&gt;90d Non-ACME)</strong> (30k hosts; 10k single-cert)</span>
+      <span><i class="dot" style="background:#0d9488"></i><strong>Zero-P-256 Chain (RSA / P-384 End-to-End)</strong> (Untouched: 913k hosts)</span>
     </div>
   </div>
 
@@ -236,7 +236,7 @@
   }
 
   function fmt(n) { return n.toLocaleString("en-US"); }
-  function pct(a, b) { return b > 0 ? (100 * a / b).toFixed(2) + "%" : "0.00%"; }
+  function pct(a, b) { if (b <= 0 || a <= 0) return "0%"; const v = 100 * a / b; return v < 1 ? "<1%" : Math.round(v) + "%"; }
 
   function getConnectedSet(focusId, activeTriples) {
     if (!focusId) return null;
@@ -314,7 +314,7 @@
             <span class="text-xs font-mono px-1.5 py-0.5 rounded border border-current opacity-80">Key: ${n.keyType}</span>
             ${badge}
           </div>
-          ${state.selectedId ? `<button id="wpki-clear-sel" class="text-xs underline opacity-80 hover:opacity-100">Clear pinned selection</button>` : ""}
+          ${state.selectedId ? `<button id="wpki-clear-sel" class="pill">Clear pinned selection</button>` : ""}
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs pt-1">
           <div><span class="opacity-70 block">Live TLS Endpoints</span><strong class="font-mono">${fmt(n.hosts)} (${pct(n.hosts, 1558607)})</strong></div>
@@ -409,7 +409,7 @@
     const titles = [
       { x: colX[0] + 8, anchor: "end", text: "TIER 1: ROOT CAs (3/95 P-256)" },
       { x: colX[1] + 8, anchor: "middle", text: "TIER 2: INTERMEDIATE CAs (45/518 P-256)" },
-      { x: colX[2] + 8, anchor: "start", text: "TIER 3: SUBSCRIBER LEAF CERTS (1.56M HOSTS)" }
+      { x: colX[2] + 8, anchor: "start", text: "TIER 3: SUBSCRIBER LEAF CERTS (1.6M HOSTS)" }
     ];
     for (const t of titles) {
       const tx = document.createElementNS(NS, "text");
@@ -489,7 +489,7 @@
       label.setAttribute("font-weight", (n.status === "p256_ca" || n.hosts > 50000) ? "700" : "500");
       label.setAttribute("fill", n.status === "p256_ca" ? "#dc2626" : "currentColor");
       const shortLbl = n.label.length > 34 && n.tier === 1 ? n.label.slice(0, 32) + "…" : n.label;
-      label.textContent = `${shortLbl} (${n.hosts >= 10000 ? (n.hosts/1000).toFixed(1)+'k' : fmt(n.hosts)})`;
+      label.textContent = `${shortLbl} (${n.hosts >= 10000 ? (n.hosts >= 1000000 ? (n.hosts/1000000).toFixed(1)+'M' : Math.round(n.hosts/1000)+'k') : fmt(n.hosts)})`;
       g.appendChild(label);
 
       g.onmouseenter = () => { state.hoveredId = n.id; render(); };
