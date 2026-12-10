@@ -6,9 +6,55 @@ description: "Scanning 2 million domains and 1.6 million live TLS endpoints with
 excerpt_separator: <!--more-->
 ---
 
-<div style="margin: 12px 0 20px 0; padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
-  <span style="font-size: 0.9em; color: #334155;">Listen to this post (27 min):</span>
-  <audio controls preload="metadata" src="/assets/2026-12-10-deprecating-nist-p256-wont-break-the-internet.mp3" style="flex: 1; min-width: 240px; height: 36px;"></audio>
+<div class="post-audio-bar" data-rate="1.1" style="margin: 12px 0 20px 0; padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+  <span class="post-audio-label" style="font-size: 0.9em; color: #334155;">Listen to this post (24 min):</span>
+  <audio controls preload="metadata" src="/assets/2026-12-10-deprecating-nist-p256-wont-break-the-internet.mp3" style="flex: 1; min-width: 220px; height: 36px;"></audio>
+  <div style="display: inline-flex; align-items: center; gap: 4px;" aria-label="Playback speed">
+    <button type="button" data-speed="1" style="font-size: 12px; padding: 4px 8px; border-radius: 5px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; cursor: pointer;">1x</button>
+    <button type="button" data-speed="1.1" style="font-size: 12px; padding: 4px 8px; border-radius: 5px; border: 1px solid #2563eb; background: #2563eb; color: #ffffff; cursor: pointer;">1.1x</button>
+    <button type="button" data-speed="1.2" style="font-size: 12px; padding: 4px 8px; border-radius: 5px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; cursor: pointer;">1.2x</button>
+    <button type="button" data-speed="1.5" style="font-size: 12px; padding: 4px 8px; border-radius: 5px; border: 1px solid #cbd5e1; background: #ffffff; color: #334155; cursor: pointer;">1.5x</button>
+  </div>
+  <script>
+    (function() {
+      var bars = document.querySelectorAll(".post-audio-bar");
+      var bar = bars[bars.length - 1];
+      if (!bar || bar.dataset.bound) return;
+      bar.dataset.bound = "1";
+      var audio = bar.querySelector("audio");
+      var label = bar.querySelector(".post-audio-label");
+      var btns = bar.querySelectorAll("button[data-speed]");
+      function applySpeed(rate) {
+        bar.dataset.rate = String(rate);
+        audio.defaultPlaybackRate = rate;
+        audio.playbackRate = rate;
+        var baseSec = (audio.duration && isFinite(audio.duration)) ? audio.duration : 1607;
+        if (label) label.textContent = "Listen to this post (" + Math.round((baseSec / rate) / 60) + " min):";
+        btns.forEach(function(b) {
+          var active = Math.abs(parseFloat(b.getAttribute("data-speed")) - rate) < 0.01;
+          b.style.background = active ? "#2563eb" : "#ffffff";
+          b.style.color = active ? "#ffffff" : "#334155";
+          b.style.borderColor = active ? "#2563eb" : "#cbd5e1";
+        });
+      }
+      btns.forEach(function(b) {
+        b.addEventListener("click", function() {
+          applySpeed(parseFloat(b.getAttribute("data-speed")));
+        });
+      });
+      audio.addEventListener("loadedmetadata", function() {
+        applySpeed(parseFloat(bar.dataset.rate || "1.1"));
+      });
+      audio.addEventListener("play", function() {
+        var target = parseFloat(bar.dataset.rate || "1.1");
+        if (Math.abs(audio.playbackRate - target) > 0.01) {
+          audio.defaultPlaybackRate = target;
+          audio.playbackRate = target;
+        }
+      });
+      applySpeed(1.1);
+    })();
+  </script>
 </div>
 
 **tl;dr:** It's been a busy week in the world of cryptography, with advisories from the [NSA (PP-26-4956)](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF), [Anthropic](https://www.anthropic.com/news/joint-statement-cryptography) and [OpenAI](https://openai.com/index/joint-statement-post-quantum-cryptography/), and [Google Chrome's decision to stop trusting ECDSA P-256 Certificate Authority keys on March 15, 2027](https://blog.google/security/keeping-https-connections-safe-in-chrome/). On paper, NIST P-256 (`secp256r1`) is everywhere: across 2 million domains and 1.6 million live TLS endpoints I scanned this month with [netsec-observatory](https://github.com/jvehent/netsec-observatory), 90% of servers accept P-256 for key exchange and 49% of unique WebPKI subscriber certificates use ECDSA P-256 keys. In practice, however, deprecating P-256 will have very limited impact on Internet security and availability. On TLS key exchange, over 99% of P-256-capable servers automatically negotiate another forward-secret algorithm (ML-KEM, P-384, X25519, or DHE) the moment browsers drop `secp256r1` from `ClientHello`, leaving under 1% that hard-fail. On the WebPKI, 97% of Chrome's Root Store and 91% of active public Intermediate CAs—including all of [Let's Encrypt](https://letsencrypt.org/) (>50% of the Web)—are not on P-256, and 98% of P-256 certificates already auto-renew via ACME or AWS ACM. This isn't a worldwide panick, but a firedrill for cryptographic agility.
