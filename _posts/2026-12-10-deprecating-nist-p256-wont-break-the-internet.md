@@ -5,6 +5,13 @@ title: "Why deprecating NIST P-256 won't break the Internet (and the few places 
 excerpt_separator: <!--more-->
 ---
 
+<div style="margin: 12px 0 20px 0; padding: 10px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+  <span style="font-size: 0.9em; color: #334155;">Listen to this post (27 min):</span>
+  <audio controls preload="metadata" src="/assets/2026-12-10-deprecating-nist-p256-wont-break-the-internet.mp3" style="flex: 1; min-width: 240px; height: 36px;">
+    Your browser does not support HTML5 audio. <a href="/assets/2026-12-10-deprecating-nist-p256-wont-break-the-internet.mp3">Download MP3</a>.
+  </audio>
+</div>
+
 **tl;dr:** It's been a busy week in the world of cryptography, with advisories from the [NSA (PP-26-4956)](https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF), [Anthropic](https://www.anthropic.com/news/joint-statement-cryptography) and [OpenAI](https://openai.com/index/joint-statement-post-quantum-cryptography/), and [Google Chrome's decision to stop trusting ECDSA P-256 Certificate Authority keys on March 15, 2027](https://blog.google/security/keeping-https-connections-safe-in-chrome/). On paper, NIST P-256 (`secp256r1`) is everywhere: across 2 million domains and 1.6 million live TLS endpoints I scanned this month with [netsec-observatory](https://github.com/jvehent/netsec-observatory), 90% of servers accept P-256 for key exchange and 49% of unique WebPKI subscriber certificates use ECDSA P-256 keys. In practice, however, deprecating P-256 will have very limited impact on Internet security and availability. On TLS key exchange, over 99% of P-256-capable servers automatically negotiate another forward-secret algorithm (ML-KEM, P-384, X25519, or DHE) the moment browsers drop `secp256r1` from `ClientHello`, leaving under 1% that hard-fail. On the WebPKI, 97% of Chrome's Root Store and 91% of active public Intermediate CAs—including all of [Let's Encrypt](https://letsencrypt.org/) (>50% of the Web)—are not on P-256, and 98% of P-256 certificates already auto-renew via ACME or AWS ACM. This isn't a worldwide panick, but a firedrill for cryptographic agility.
 
 <!--more-->
